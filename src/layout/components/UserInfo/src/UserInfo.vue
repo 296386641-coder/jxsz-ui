@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 
-import avatarImg from '@/assets/imgs/avatar.gif'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
@@ -23,8 +22,9 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('user-info')
 
-const avatar = computed(() => userStore.user.avatar || avatarImg)
-const userName = computed(() => userStore.user.nickname ?? 'Admin')
+const hawthornAvatar = '/smartiot-demo/hawthorn-fruit.svg'
+const avatar = computed(() => hawthornAvatar)
+const userName = computed(() => '绛县山楂产业')
 
 // 锁定屏幕
 const lockStore = useLockStore()

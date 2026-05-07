@@ -1,0 +1,100 @@
+
+> yudao-ui-admin-vue3@2026.03-snapshot dev
+> vite --mode env.local --mode env.local --host 127.0.0.1 --port 5173
+
+
+  [32m[1mVITE[22m v5.1.4[39m  [2mready in [0m[1m46955[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m09:04:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m09:23:44[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m09:23:56[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m09:25:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m09:38:28[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m10:43:24[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue, /src/views/smartiot/base/park/ParkForm.vue[22m
+[2m10:48:13[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/base/park/ParkForm.vue[22m
+[2m10:50:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/base/park/ParkForm.vue[22m
+[2m10:51:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue, /src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m10:52:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m11:43:50[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/portal/index.vue[22m
+[2m11:46:04[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m11:46:31[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/portal/index.vue[22m
+[2m11:49:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m11:51:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss, /src/views/portal/index.vue[22m
+[2m11:55:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css, /src/views/smartiot/base/park/index.vue[22m
+[2m13:38:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m13:51:56[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m13:55:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m13:58:35[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m14:00:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m14:15:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue, /src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m14:15:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue, /src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m14:29:13[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m14:29:56[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue, /src/views/smartiot/base/park/ParkForm.vue?vue&type=style&index=0&scoped=5bf8df12&lang.css[22m
+[2m14:40:16[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m14:52:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue, /src/views/smartiot/base/park/TianDiTuMap.vue, /src/views/smartiot/base/park/ParkForm.vue[22m
+[2m14:53:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m14:53:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m14:54:03[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue, /src/views/smartiot/base/park/TianDiTuMap.vue?vue&type=style&index=0&scoped=63135933&lang.css[22m
+[2m14:54:52[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m14:55:24[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m15:25:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m15:27:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m15:42:27[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/portal/index.vue?vue&type=style&index=0&scoped=aa2b2256&lang.scss[22m
+[2m15:55:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m15:55:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m16:39:51[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m16:44:10[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m16:50:07[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m16:53:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m16:58:17[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m17:04:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m17:08:38[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m17:27:12[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m17:46:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m17:52:09[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m17:53:36[22m [36m[1m[vite][22m[39m [32m.env.local changed, restarting server...[39m
+[2m17:53:39[22m [36m[1m[vite][22m[39m server restarted.
+[2m18:05:19[22m [36m[1m[vite][22m[39m [32m.env.local changed, restarting server...[39m
+[2m18:05:21[22m [36m[1m[vite][22m[39m server restarted.
+[2m22:18:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m22:19:43[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m22:20:13[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue?vue&type=style&index=0&scoped=21442015&lang.css[22m
+[2m22:30:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue, /src/views/smartiot/base/park/ParkForm.vue[22m
+[2m22:31:58[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m22:32:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m22:47:48[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m22:48:01[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m22:48:22[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m22:54:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m22:59:36[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue?vue&type=style&index=0&scoped=5bf8df12&lang.css[22m
+[2m09:30:56[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/base/crop/CropPlotLinkDialog.vue[22m
+[2m09:31:41[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m09:31:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m09:32:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m09:51:40[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue, /src/views/smartiot/base/park/TianDiTuMap.vue, /src/views/smartiot/base/park/ParkForm.vue[22m
+[2m09:51:59[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/ParkForm.vue[22m
+[2m09:52:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/index.vue[22m
+[2m11:13:28[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/device/device/DevicePlotSelectDialog.vue[22m
+[2m11:14:39[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/device/device/DeviceLocationMapDialog.vue[22m
+[2m13:01:46[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/base/park/TianDiTuMap.vue[22m
+[2m13:03:42[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/device/device/DeviceLocationMapDialog.vue[22m
+[2m13:04:41[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/device/device/DeviceLocationMapDialog.vue[22m
+[2m17:22:00[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/record/index.vue[22m
+[2m17:23:44[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/record/index.vue[22m
+[2m10:45:51[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/material/purchase/PurchaseDetailDialog.vue[22m
+[2m10:45:51[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/material/inventory/InventoryOutboundForm.vue[22m
+[2m12:40:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/views/smartiot/material/inventory/index.vue[22m
+[2m12:47:01[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/statistics/index.vue[22m
+[2m12:49:28[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/statistics/index.vue[22m
+[2m13:10:45[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/overview/index.vue[22m
+[2m13:13:05[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/overview/index.vue[22m
+[2m13:18:15[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/statistics/index.vue[22m
+[2m13:19:16[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/statistics/index.vue[22m
+[2m23:49:00[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/growthmodel/model-management/index.vue[22m
+[2m13:42:09[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/mes/screen/bigscreen/index.vue[22m
+[2m13:46:37[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/mes/screen/bigscreen/index.vue[22m
+[2m19:50:06[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/mes/screen/bigscreen/index.vue[22m
+[2m19:53:44[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/mes/screen/bigscreen/index.vue[22m
+[2m20:07:37[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/views/smartiot/device/gis/index.vue[22m

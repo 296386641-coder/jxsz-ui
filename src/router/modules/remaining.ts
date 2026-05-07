@@ -53,7 +53,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/index',
+    redirect: '/portal',
     name: 'Home',
     meta: {},
     children: [
@@ -66,6 +66,80 @@ const remainingRouter: AppRouteRecordRaw[] = [
           icon: 'ep:home-filled',
           noCache: false,
           affix: true
+        }
+      }
+    ]
+  },
+  {
+    path: '/portal',
+    component: () => import('@/views/portal/index.vue'),
+    name: 'Portal',
+    meta: {
+      hidden: true,
+      title: '绛县山楂产业数字化管理平台',
+      noTagsView: true
+    }
+  },
+  {
+    path: '/jump/bigscreen',
+    component: () => import('@/views/jump/BigscreenOpen.vue'),
+    name: 'JumpBigscreen',
+    meta: {
+      hidden: true,
+      title: '打开产业驾驶舱',
+      noTagsView: true
+    }
+  },
+  {
+    path: '/portal-target',
+    component: Layout,
+    name: 'PortalTarget',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: 'cockpit',
+        component: () => import('@/views/smartiot/overview/index.vue'),
+        name: 'PortalCockpit',
+        meta: {
+          hidden: true,
+          canTo: true,
+          noTagsView: false,
+          title: '驾驶舱首页'
+        }
+      },
+      {
+        path: 'iot-overview',
+        component: () => import('@/views/smartiot/device/device/index.vue'),
+        name: 'PortalIotOverview',
+        meta: {
+          hidden: true,
+          canTo: true,
+          noTagsView: false,
+          title: '设备总览'
+        }
+      },
+      {
+        path: 'park-manage',
+        component: () => import('@/views/smartiot/base/park/index.vue'),
+        name: 'PortalParkManage',
+        meta: {
+          hidden: true,
+          canTo: true,
+          noTagsView: false,
+          title: '园区信息管理'
+        }
+      },
+      {
+        path: 'growth-cycle',
+        component: () => import('@/views/smartiot/growthmodel/cycle/index.vue'),
+        name: 'PortalGrowthCycle',
+        meta: {
+          hidden: true,
+          canTo: true,
+          noTagsView: false,
+          title: '生长周期设置'
         }
       }
     ]
@@ -743,6 +817,95 @@ const remainingRouter: AppRouteRecordRaw[] = [
           activeMenu: '/iot/operation/ota/firmware'
         },
         component: () => import('@/views/iot/ota/firmware/detail/index.vue')
+      }
+    ]
+  },
+  {
+    path: '/smartfarm',
+    component: Layout,
+    name: 'SmartFarm',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: 'task/create',
+        component: () => import('@/views/smartiot/task/form/index.vue'),
+        name: 'SmartIotTaskCreate',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '新增农事任务',
+          activeMenu: '/smartfarm/plant/task'
+        }
+      },
+      {
+        path: 'task/edit/:id(\\d+)',
+        component: () => import('@/views/smartiot/task/form/index.vue'),
+        name: 'SmartIotTaskEdit',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '编辑农事任务',
+          activeMenu: '/smartfarm/plant/task'
+        }
+      },
+      {
+        path: 'task/detail',
+        component: () => import('@/views/smartiot/task/detail/index.vue'),
+        name: 'SmartIotTaskDetail',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '农事任务详情',
+          activeMenu: '/smartfarm/plant/task'
+        },
+        props: (route) => ({
+          id: route.query.id || route.params.id
+        })
+      }
+    ]
+  },
+  {
+    path: '/smartiot',
+    component: Layout,
+    name: 'SmartIotHidden',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: 'device/category-detail',
+        component: () => import('@/views/smartiot/device/device/category-detail.vue'),
+        name: 'SmartIotDeviceCategoryDetail',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '设备分类详情',
+          activeMenu: '/smartiot/device/device'
+        },
+        props: (route) => ({
+          categoryId: route.query.categoryId || route.params.categoryId
+        })
+      },
+      {
+        path: 'device/detail',
+        component: () => import('@/views/smartiot/device/device/detail/index.vue'),
+        name: 'SmartIotDeviceDetail',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '设备详情',
+          activeMenu: '/smartiot/device/device'
+        },
+        props: (route) => ({
+          id: route.query.id || route.params.id
+        })
       }
     ]
   },

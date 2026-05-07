@@ -14,8 +14,8 @@ const { getLoginState } = useLoginState()
 
 const getFormTitle = computed(() => {
   const titleObj = {
-    [LoginStateEnum.RESET_PASSWORD]: t('sys.login.forgetFormTitle'),
-    [LoginStateEnum.LOGIN]: t('sys.login.signInFormTitle'),
+    [LoginStateEnum.RESET_PASSWORD]: '找回密码',
+    [LoginStateEnum.LOGIN]: '欢迎登录',
     [LoginStateEnum.REGISTER]: t('sys.login.signUpFormTitle'),
     [LoginStateEnum.MOBILE]: t('sys.login.mobileSignInFormTitle'),
     [LoginStateEnum.QR_CODE]: t('sys.login.qrSignInFormTitle'),

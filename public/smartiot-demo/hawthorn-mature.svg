@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#fff4ea"/>
+  <g transform="translate(290 100)">
+    <path d="M360 580C320 410 336 252 424 92" fill="none" stroke="#744c2d" stroke-width="34" stroke-linecap="round"/>
+    <path d="M426 200C520 190 610 212 710 256" fill="none" stroke="#744c2d" stroke-width="18" stroke-linecap="round"/>
+    <path d="M408 244C302 224 216 234 116 292" fill="none" stroke="#744c2d" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="148" cy="300" r="58" fill="#c91d25"/>
+    <circle cx="266" cy="272" r="64" fill="#d22f28"/>
+    <circle cx="526" cy="244" r="68" fill="#c41f25"/>
+    <circle cx="656" cy="286" r="56" fill="#d53c31"/>
+    <circle cx="486" cy="366" r="60" fill="#cf2f2a"/>
+    <circle cx="612" cy="410" r="58" fill="#bf1c24"/>
+    <circle cx="240" cy="388" r="54" fill="#d43d35"/>
+    <ellipse cx="150" cy="286" rx="16" ry="10" fill="#ffb7a0" opacity="0.45"/>
+    <ellipse cx="520" cy="226" rx="18" ry="12" fill="#ffb7a0" opacity="0.45"/>
+  </g>
+  <text x="76" y="100" fill="#7f3927" font-size="54" font-family="Microsoft YaHei, Arial">山楂成熟期监测图</text>
+</svg>

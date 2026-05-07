@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f9d8b1"/>
+      <stop offset="100%" stop-color="#ffe9d1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <ellipse cx="600" cy="700" rx="380" ry="60" fill="#d8b18f" opacity="0.35"/>
+  <g transform="translate(280 120)">
+    <path d="M360 80C420 20 520 20 590 80" fill="none" stroke="#4b7a36" stroke-width="20" stroke-linecap="round"/>
+    <path d="M470 80C460 20 500 -10 550 10" fill="none" stroke="#355d2a" stroke-width="16" stroke-linecap="round"/>
+    <ellipse cx="380" cy="120" rx="70" ry="34" fill="#6ea24a" transform="rotate(-18 380 120)"/>
+    <ellipse cx="570" cy="110" rx="74" ry="34" fill="#83b857" transform="rotate(22 570 110)"/>
+    <circle cx="390" cy="250" r="130" fill="#b8191f"/>
+    <circle cx="620" cy="250" r="146" fill="#c91f29"/>
+    <circle cx="495" cy="390" r="138" fill="#d22a2a"/>
+    <circle cx="430" cy="215" r="32" fill="#f7a589" opacity="0.48"/>
+    <circle cx="645" cy="210" r="36" fill="#ffb8a5" opacity="0.42"/>
+    <circle cx="530" cy="350" r="34" fill="#ffb698" opacity="0.38"/>
+  </g>
+  <text x="80" y="720" fill="#7b3427" font-size="54" font-family="Microsoft YaHei, Arial">绛县山楂果实</text>
+</svg>

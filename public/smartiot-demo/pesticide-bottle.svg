@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#eff6e8"/>
+  <ellipse cx="620" cy="690" rx="240" ry="54" fill="#c4d6ad" opacity="0.35"/>
+  <g transform="translate(430 90)">
+    <rect x="115" y="0" width="90" height="84" rx="14" fill="#7a8d3d"/>
+    <rect x="80" y="78" width="160" height="94" rx="24" fill="#dfe8c6"/>
+    <rect x="40" y="158" width="240" height="430" rx="44" fill="#f9fff0" stroke="#9db45e" stroke-width="14"/>
+    <rect x="68" y="244" width="184" height="188" rx="20" fill="#c9df90"/>
+    <text x="102" y="322" fill="#496526" font-size="34" font-family="Microsoft YaHei, Arial">多菌灵</text>
+    <text x="118" y="370" fill="#64843c" font-size="28" font-family="Arial">500g</text>
+    <path d="M160 214C144 188 164 164 204 158" fill="none" stroke="#86a04e" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="136" cy="320" r="9" fill="#cf2e2e"/>
+    <circle cx="214" cy="340" r="10" fill="#cf2e2e"/>
+  </g>
+  <text x="78" y="104" fill="#4f6a28" font-size="54" font-family="Microsoft YaHei, Arial">农药制剂包装示意</text>
+</svg>

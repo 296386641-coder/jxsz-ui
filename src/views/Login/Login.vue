@@ -1,66 +1,45 @@
 <template>
   <div
     :class="prefixCls"
-    class="relative h-[100%] lt-md:px-10px lt-sm:px-10px lt-xl:px-10px lt-xl:px-10px"
+    :style="backgroundStyle"
+    class="relative min-h-screen overflow-hidden"
   >
-    <div class="relative mx-auto h-full flex">
-      <div
-        :class="`${prefixCls}__left flex-1 bg-gray-500 bg-opacity-20 relative p-30px lt-xl:hidden overflow-x-hidden overflow-y-auto`"
-      >
-        <!-- 左上角的 logo + 系统标题 -->
-        <div class="relative flex items-center text-white">
-          <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-          <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+    <div class="login-page-mask absolute inset-0"></div>
+    <div class="relative z-1 flex min-h-screen flex-col px-24px py-20px lt-sm:px-12px">
+      <div class="flex items-center justify-between text-white">
+        <div class="login-brand">
+          <div class="login-brand__title">{{ systemTitle }}</div>
+          <div class="login-brand__subtitle">山楂全产业链数字化协同管理入口</div>
         </div>
-        <!-- 左边的背景图 + 欢迎语 -->
-        <div class="h-[calc(100%-60px)] flex items-center justify-center">
-          <TransitionGroup
-            appear
-            enter-active-class="animate__animated animate__bounceInLeft"
-            tag="div"
-          >
-            <img key="1" alt="" class="w-350px" src="@/assets/svgs/login-box-bg.svg" />
-            <div key="2" class="text-3xl text-white">{{ t('login.welcome') }}</div>
-            <div key="3" class="mt-5 text-14px font-normal text-white">
-              {{ t('login.message') }}
-            </div>
-          </TransitionGroup>
+        <div class="flex items-center justify-end space-x-10px h-48px">
+          <ThemeSwitch />
+          <LocaleDropdown />
         </div>
       </div>
-      <div
-        class="relative flex-1 p-30px dark:bg-[var(--login-bg-color)] lt-sm:p-10px overflow-x-hidden overflow-y-auto"
-      >
-        <!-- 右上角的主题、语言选择 -->
-        <div
-          class="flex items-center justify-between at-2xl:justify-end at-xl:justify-end"
-          style="color: var(--el-text-color-primary);"
-        >
-          <div class="flex items-center at-2xl:hidden at-xl:hidden">
-            <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-            <span class="text-20px font-bold" >{{ underlineToHump(appStore.getTitle) }}</span>
+      <div class="flex flex-1 items-center justify-between gap-40px pb-20px pt-10px lt-xl:justify-center">
+        <Transition appear enter-active-class="animate__animated animate__fadeInLeft">
+          <div class="login-intro lt-xl:hidden">
+            <div class="login-intro__eyebrow">Welcome</div>
+            <h1 class="login-intro__title">{{ systemTitle }}</h1>
+            <p class="login-intro__desc">
+              以山楂产业为核心，整合生产种植数据监管能力，打造统一、稳定、易用的数字化管理入口。
+            </p>
           </div>
-          <div class="flex items-center justify-end space-x-10px h-48px">
-            <ThemeSwitch />
-            <LocaleDropdown />
-          </div>
-        </div>
-        <!-- 右边的登录界面 -->
+        </Transition>
         <Transition appear enter-active-class="animate__animated animate__bounceInRight">
-          <div
-            class="m-auto h-[calc(100%-60px)] w-[100%] flex items-center at-2xl:max-w-500px at-lg:max-w-500px at-md:max-w-500px at-xl:max-w-500px"
-          >
+          <div class="login-panel-wrap">
             <!-- 账号登录 -->
-            <LoginForm class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <LoginForm class="login-panel" />
             <!-- 手机登录 -->
-            <MobileForm class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <MobileForm class="login-panel" />
             <!-- 二维码登录 -->
-            <QrCodeForm class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <QrCodeForm class="login-panel" />
             <!-- 注册 -->
-            <RegisterForm class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <RegisterForm class="login-panel" />
             <!-- 三方登录 -->
-            <SSOLoginVue class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <SSOLoginVue class="login-panel" />
             <!-- 忘记密码 -->
-            <ForgetPasswordForm class="m-auto h-auto p-20px lt-xl:(rounded-3xl light:bg-white)" />
+            <ForgetPasswordForm class="login-panel" />
           </div>
         </Transition>
       </div>
@@ -68,10 +47,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { underlineToHump } from '@/utils'
-
 import { useDesign } from '@/hooks/web/useDesign'
-import { useAppStore } from '@/store/modules/app'
 import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
 
@@ -79,31 +55,111 @@ import { LoginForm, MobileForm, QrCodeForm, RegisterForm, SSOLoginVue, ForgetPas
 
 defineOptions({ name: 'Login' })
 
-const { t } = useI18n()
-const appStore = useAppStore()
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('login')
+const systemTitle = '绛县山楂产业数字化管理平台'
+const backgroundStyle = {
+  backgroundImage: "url('/beijing.png')",
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundSize: 'cover'
+}
 </script>
 
 <style lang="scss" scoped>
 $prefix-cls: #{$namespace}-login;
 
 .#{$prefix-cls} {
-  overflow: auto;
+  position: relative;
+}
 
-  &__left {
-    &::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-      width: 100%;
-      height: 100%;
-      background-image: url('@/assets/svgs/login-bg.svg');
-      background-position: center;
-      background-repeat: no-repeat;
-      content: '';
-    }
+.login-page-mask {
+  background:
+    linear-gradient(110deg, rgb(7 36 24 / 70%) 0%, rgb(7 36 24 / 42%) 38%, rgb(255 255 255 / 16%) 100%);
+  backdrop-filter: blur(1px);
+}
+
+.login-brand__title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 22%);
+}
+
+.login-brand__subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgb(255 255 255 / 82%);
+}
+
+.login-intro {
+  max-width: 640px;
+  padding: 40px 10px 40px 20px;
+  color: #fff;
+}
+
+.login-intro__eyebrow {
+  margin-bottom: 18px;
+  font-size: 18px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 78%);
+}
+
+.login-intro__title {
+  margin: 0;
+  font-size: 52px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 4px 20px rgb(0 0 0 / 18%);
+}
+
+.login-intro__desc {
+  margin-top: 22px;
+  max-width: 560px;
+  font-size: 18px;
+  line-height: 1.9;
+  color: rgb(255 255 255 / 88%);
+}
+
+.login-panel-wrap {
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+:deep(.login-panel) {
+  width: 100%;
+  padding: 42px 34px 34px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 24px 80px rgb(12 36 24 / 20%);
+  backdrop-filter: blur(18px);
+}
+
+@media (max-width: 1280px) {
+  .login-brand__title {
+    font-size: 24px;
+  }
+
+  .login-brand__subtitle {
+    display: none;
+  }
+
+  .login-panel-wrap {
+    margin: 20px auto 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :deep(.login-panel) {
+    padding: 28px 18px 22px;
+    border-radius: 18px;
   }
 }
 </style>

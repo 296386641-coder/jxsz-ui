@@ -30,6 +30,10 @@ const props = defineProps({
   height: propTypes.oneOfType([Number, String]).def('500px')
 })
 
+const emit = defineEmits<{
+  chartClick: [params: any]
+}>()
+
 const isDark = computed(() => appStore.getIsDark)
 
 const theme = computed(() => {
@@ -64,6 +68,8 @@ const initChart = () => {
   if (unref(elRef) && props.options) {
     echartRef = echarts.init(unref(elRef) as HTMLElement)
     echartRef?.setOption(unref(options))
+    echartRef?.off('click')
+    echartRef?.on('click', (params) => emit('chartClick', params))
   }
 }
 
@@ -112,6 +118,10 @@ onActivated(() => {
   if (echartRef) {
     echartRef.resize()
   }
+})
+
+defineExpose({
+  getEchartInstance: () => echartRef
 })
 </script>
 

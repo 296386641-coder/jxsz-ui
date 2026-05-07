@@ -226,6 +226,14 @@ service.interceptors.response.use(
   },
   (error: AxiosError) => {
     console.log('err' + error) // for debug
+    console.error('[axios-error]', {
+      method: error.config?.method,
+      url: error.config?.baseURL
+        ? `${error.config.baseURL}${error.config.url || ''}`
+        : error.config?.url,
+      status: error.response?.status,
+      data: error.response?.data
+    })
     let { message } = error
     const { t } = useI18n()
     if (message === 'Network Error') {

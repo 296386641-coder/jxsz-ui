@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f4fbef"/>
+  <g transform="translate(410 100)">
+    <path d="M200 580C180 450 160 270 220 110" fill="none" stroke="#6d4b2b" stroke-width="28" stroke-linecap="round"/>
+    <path d="M210 270C130 240 84 190 60 122" fill="none" stroke="#6d4b2b" stroke-width="18" stroke-linecap="round"/>
+    <path d="M222 220C300 190 350 138 372 74" fill="none" stroke="#6d4b2b" stroke-width="18" stroke-linecap="round"/>
+    <ellipse cx="66" cy="112" rx="40" ry="22" fill="#83b857" transform="rotate(-26 66 112)"/>
+    <ellipse cx="366" cy="66" rx="44" ry="22" fill="#83b857" transform="rotate(24 366 66)"/>
+    <ellipse cx="196" cy="172" rx="38" ry="24" fill="#b63b2b" transform="rotate(-14 196 172)"/>
+    <ellipse cx="236" cy="136" rx="32" ry="18" fill="#c24a34" transform="rotate(18 236 136)"/>
+    <ellipse cx="132" cy="234" rx="34" ry="20" fill="#cb6447" transform="rotate(-28 132 234)"/>
+  </g>
+  <text x="76" y="100" fill="#436326" font-size="54" font-family="Microsoft YaHei, Arial">山楂萌芽期监测图</text>
+</svg>

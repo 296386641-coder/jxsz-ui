@@ -1,0 +1,18 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vitejs.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[unocss] Entry module not found. Did you add `import 'uno.css'` in your main entry?
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.
+[unplugin-vue-components] component "Record"(D:/workspace/jxsz-pro/jxsz-ui/src/views/smartiot/record/index.vue) has naming conflicts with other components, ignored.

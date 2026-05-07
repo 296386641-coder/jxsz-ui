@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f7efe4"/>
+  <ellipse cx="600" cy="690" rx="250" ry="58" fill="#d0b18c" opacity="0.35"/>
+  <g transform="translate(360 120)">
+    <path d="M80 70H400L450 190V560L240 640L30 560V190Z" fill="#ffd86b" stroke="#d29a2d" stroke-width="16"/>
+    <path d="M95 90H385L415 170H65Z" fill="#ffe59a"/>
+    <rect x="110" y="240" width="260" height="180" rx="18" fill="#fff8df"/>
+    <circle cx="240" cy="315" r="52" fill="#79af48"/>
+    <path d="M240 250C225 220 250 198 286 190" fill="none" stroke="#5d8e35" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="205" cy="308" r="10" fill="#d4302c"/>
+    <circle cx="273" cy="324" r="11" fill="#d4302c"/>
+    <text x="166" y="392" fill="#8a6b24" font-size="46" font-family="Arial">NPK</text>
+  </g>
+  <text x="78" y="104" fill="#684d22" font-size="54" font-family="Microsoft YaHei, Arial">复合肥包装示意</text>
+</svg>

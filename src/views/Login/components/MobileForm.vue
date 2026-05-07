@@ -133,7 +133,7 @@ const loginData = reactive({
   },
   loginForm: {
     uuid: '',
-    tenantName: '芋道源码',
+    tenantName: import.meta.env.VITE_APP_DEFAULT_LOGIN_TENANT || '',
     mobileNumber: '',
     code: ''
   }
@@ -150,6 +150,14 @@ const smsVO = reactive({
 })
 const mobileCodeTimer = ref(0)
 const redirect = ref<string>('')
+
+const resolveRedirectPath = (path?: string) => {
+  if (!path || path === '/' || path === '/index') {
+    return '/portal'
+  }
+  return path
+}
+
 const getSmsCode = async () => {
   await getTenantId()
   smsVO.smsCode.mobile = loginData.loginForm.mobileNumber
@@ -197,9 +205,7 @@ const signIn = async () => {
   await smsLogin(smsVO.loginSms)
     .then(async (res) => {
       setToken(res)
-      if (!redirect.value) {
-        redirect.value = '/'
-      }
+      redirect.value = resolveRedirectPath(redirect.value)
       push({ path: redirect.value || permissionStore.addRouters[0].path })
     })
     .catch(() => {})

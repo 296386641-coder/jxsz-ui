@@ -122,6 +122,13 @@ const loginLoading = ref(false)
 const verify = ref()
 const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
 
+const resolveRedirectPath = (path?: string) => {
+  if (!path || path === '/' || path === '/index') {
+    return '/portal'
+  }
+  return path
+}
+
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.REGISTER)
 
 const equalToPassword = (_rule, value, callback) => {
@@ -203,9 +210,7 @@ const handleRegister = async (params: any) => {
     authUtil.removeLoginForm()
 
     authUtil.setToken(res)
-    if (!redirect.value) {
-      redirect.value = '/'
-    }
+    redirect.value = resolveRedirectPath(redirect.value)
     // 判断是否为SSO登录
     if (redirect.value.indexOf('sso') !== -1) {
       window.location.href = window.location.href.replace('/login?redirect=', '')

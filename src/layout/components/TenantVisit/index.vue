@@ -2,7 +2,7 @@
   <div>
     <el-select
       filterable
-      placeholder="请选择租户"
+      placeholder="请选择产业主体"
       class="!w-180px"
       v-model="value"
       @change="handleChange"

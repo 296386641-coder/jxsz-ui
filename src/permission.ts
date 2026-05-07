@@ -74,14 +74,18 @@ router.beforeEach(async (to, from, next) => {
       }
       if (!userStore.getIsSetUser) {
         isRelogin.show = true
-        await userStore.setUserInfoAction()
+        const userInfo = await userStore.setUserInfoAction()
         isRelogin.show = false
+        if (!userInfo) {
+          next(`/login?redirect=${to.fullPath}`)
+          return
+        }
         // 后端过滤菜单
         await permissionStore.generateRoutes()
         permissionStore.getAddRouters.forEach((route) => {
           router.addRoute(route as unknown as RouteRecordRaw) // 动态添加可访问路由表
         })
-        const redirectPath = from.query.redirect || to.path
+        const redirectPath = to.path === '/portal' ? to.fullPath : from.query.redirect || to.path
         // 修复跳转时不带参数的问题
         const redirect = decodeURIComponent(redirectPath as string)
         const { paramsObject: query } = parseURL(redirect)
