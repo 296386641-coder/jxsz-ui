@@ -298,7 +298,16 @@ const syncStateFromRoute = async () => {
       return
     }
     await focusRouteTarget()
+    return
   }
+  /**
+   * 路由未携带 parkName/plotName：与路由同步筛选条件（清空从驾驶舱等带入的 query）并拉列表。
+   * 原先仅 onMounted 在无 query 时调 getList，与 watch immediate 竞态时可能从未请求接口，表格一直「暂无数据」。
+   */
+  queryParams.parkName = parkName
+  queryParams.plotName = plotName
+  queryParams.pageNo = 1
+  await getList()
 }
 
 const ensureSelectedParkForCardView = async () => {
@@ -398,8 +407,8 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await SmartIotParkApi.getPage(queryParams)
-    list.value = data.list
-    total.value = data.total
+    list.value = data?.list ?? []
+    total.value = data?.total ?? 0
     if (!selectedParkId.value && data.list?.length) {
       await selectPark(data.list[0].id)
     } else if (selectedParkId.value) {
@@ -679,12 +688,6 @@ watch(
     await ensureSelectedParkForCardView()
   }
 )
-
-onMounted(() => {
-  if (!getRouteQueryText(route.query.parkName) && !getRouteQueryText(route.query.plotName)) {
-    getList()
-  }
-})
 
 watch(
   () => [route.query.viewMode, route.query.cardScene, route.query.parkName, route.query.plotName],

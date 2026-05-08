@@ -112,7 +112,14 @@
         @pointerdown.stop
         @click.stop="openDevicePopup(device)"
       >
-        <div class="screen-map-stage__marker-dot"></div>
+        <div class="screen-map-stage__marker-bubble">
+          <img
+            class="screen-map-stage__marker-icon"
+            :src="device.iconUrl"
+            :alt="device.type || '设备'"
+            draggable="false"
+          />
+        </div>
       </div>
 
       <div
@@ -205,17 +212,23 @@
       class="screen-map-stage__device-legend"
       @pointerdown.stop
     >
-      <span class="screen-map-stage__device-legend__title">设备类型</span>
       <div class="screen-map-stage__device-legend__items">
         <div
           v-for="row in deviceLegendItems"
           :key="row.key"
           class="screen-map-stage__device-legend__item"
         >
-          <span
-            class="screen-map-stage__device-legend__swatch is-pulse-swatch"
+          <div
+            class="screen-map-stage__device-legend__icon-wrap is-pulse-swatch"
             :style="row.swatchStyle"
-          ></span>
+          >
+            <img
+              class="screen-map-stage__device-legend__icon"
+              :src="row.iconUrl"
+              :alt="row.label"
+              draggable="false"
+            />
+          </div>
           <span class="screen-map-stage__device-legend__label">{{ row.label }}</span>
         </div>
       </div>
@@ -351,6 +364,24 @@ const resolveDeviceOverviewType = (
   return DEVICE_OVERVIEW_LEGEND_TYPES[idx]
 }
 
+/** 设备类型图标（`public/bigscreen/devices/`，由 TB 素材复制并统一英文文件名） */
+const DEVICE_TYPE_ICON_BASE = `${import.meta.env.BASE_URL}bigscreen/devices/`
+const DEVICE_OVERVIEW_TYPE_ICON: Record<DeviceOverviewLegendType, string> = {
+  气象站: `${DEVICE_TYPE_ICON_BASE}weather-station.png`,
+  多土层传感器: `${DEVICE_TYPE_ICON_BASE}multi-soil-sensor.png`,
+  虫情监测: `${DEVICE_TYPE_ICON_BASE}pest-monitor.png`,
+  物联网杀虫灯: `${DEVICE_TYPE_ICON_BASE}iot-insect-lamp.png`,
+  生长记录仪: `${DEVICE_TYPE_ICON_BASE}growth-recorder.png`,
+  视频监控球机: `${DEVICE_TYPE_ICON_BASE}video-dome.png`
+}
+
+const iconUrlForLegendType = (typeKey: string): string => {
+  const key = isCanonicalLegendType(typeKey)
+    ? typeKey
+    : resolveDeviceOverviewType(undefined, typeKey || '')
+  return DEVICE_OVERVIEW_TYPE_ICON[key]
+}
+
 const hexToRgb = (hex: string) => {
   let v = hex.replace('#', '').trim()
   if (v.length === 3) {
@@ -391,6 +422,7 @@ type ProjectedDeviceMarker = BigScreenDevicePointVO & {
   top: number
   pulse: boolean
   markerCssVars: Record<string, string>
+  iconUrl: string
 }
 
 const props = withDefaults(
@@ -803,14 +835,20 @@ const popupOffset = computed(() => {
   return { left, top }
 })
 
-/** 设备总览六类固定图例（颜色与在线/异常点位一致；离线点仍为红色） */
+/** 设备总览六类固定图例（光晕色与在线点位一致；图标见 public/bigscreen/devices） */
 const deviceLegendItems = computed(() => {
   if (overlayMode.value !== 'devices') {
-    return [] as { key: string; label: string; swatchStyle: Record<string, string> }[]
+    return [] as {
+      key: string
+      label: string
+      iconUrl: string
+      swatchStyle: Record<string, string>
+    }[]
   }
   return DEVICE_OVERVIEW_LEGEND_TYPES.map((label) => ({
     key: `type-${label}`,
     label,
+    iconUrl: DEVICE_OVERVIEW_TYPE_ICON[label],
     swatchStyle: markerCssVarsForPulseType(label)
   }))
 })
@@ -821,13 +859,15 @@ const projectedPoints = computed((): ProjectedDeviceMarker[] => {
     .map((device) => {
       const point = lngLatToWorld(device.longitude, device.latitude)
       const pulse = device.status !== 'OFFLINE'
+      const typeKey = resolveDeviceOverviewType(undefined, device.type || '')
       return {
         ...device,
         left: point.x - topLeftWorld.value.x,
         top: point.y - topLeftWorld.value.y,
         pulse,
+        iconUrl: iconUrlForLegendType(device.type || ''),
         markerCssVars: pulse
-          ? markerCssVarsForPulseType(resolveDeviceOverviewType(undefined, device.type || ''))
+          ? markerCssVarsForPulseType(typeKey)
           : markerCssVarsOffline()
       }
     })
@@ -1629,48 +1669,71 @@ onBeforeUnmount(() => {
   filter: brightness(1.08);
 }
 
-.screen-map-stage__marker-dot {
-  width: 12px;
-  height: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
+/* 地图点位：设备图标 + 类型色光晕（在上一版基础上整体约 +30%） */
+.screen-map-stage__marker-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   transform: translate(-50%, -50%);
-  background: var(--marker-core, #22d3ee);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(165deg, rgba(6, 22, 52, 0.92), rgba(4, 14, 36, 0.88));
   box-shadow:
-    0 0 8px var(--marker-glow-soft, rgba(34, 211, 238, 0.45)),
-    0 0 16px var(--marker-glow, rgba(34, 211, 238, 0.75));
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 7px var(--marker-glow-soft, rgba(34, 211, 238, 0.45)),
+    0 0 14px var(--marker-glow, rgba(34, 211, 238, 0.55)),
+    0 7px 14px rgba(0, 8, 22, 0.35);
+  backdrop-filter: blur(5px);
 }
 
-.screen-map-stage__marker.is-marker-pulse .screen-map-stage__marker-dot {
+.screen-map-stage__marker-icon {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.screen-map-stage__marker.is-marker-pulse .screen-map-stage__marker-bubble {
   animation: screen-map-marker-flicker 1.28s ease-in-out infinite;
 }
 
-.screen-map-stage__marker.is-marker-offline .screen-map-stage__marker-dot {
+.screen-map-stage__marker.is-marker-offline .screen-map-stage__marker-bubble {
   animation: none;
-  opacity: 1;
+  border-color: rgba(255, 200, 200, 0.88);
   box-shadow:
-    0 0 10px var(--marker-glow, rgba(239, 68, 68, 0.85)),
-    0 0 22px var(--marker-glow-soft, rgba(239, 68, 68, 0.5)),
-    0 0 34px var(--marker-glow-soft, rgba(239, 68, 68, 0.28));
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 0 8px var(--marker-glow, rgba(239, 68, 68, 0.75)),
+    0 0 16px var(--marker-glow-soft, rgba(239, 68, 68, 0.45)),
+    0 7px 14px rgba(0, 8, 22, 0.35);
+}
+
+.screen-map-stage__marker.is-marker-offline .screen-map-stage__marker-icon {
+  filter: grayscale(1) brightness(0.92) drop-shadow(0 0 4px rgba(0, 0, 0, 0.5));
+  opacity: 0.88;
 }
 
 @keyframes screen-map-marker-flicker {
   0%,
   100% {
-    opacity: 1;
     box-shadow:
-      0 0 6px var(--marker-glow-soft),
-      0 0 14px var(--marker-glow),
-      0 0 22px var(--marker-glow-soft);
-    transform: translate(-50%, -50%) scale(1);
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 0 5px var(--marker-glow-soft),
+      0 0 10px var(--marker-glow),
+      0 0 17px var(--marker-glow-soft),
+      0 7px 14px rgba(0, 8, 22, 0.35);
   }
   50% {
-    opacity: 0.9;
     box-shadow:
-      0 0 12px var(--marker-glow-soft),
-      0 0 26px var(--marker-glow),
-      0 0 40px var(--marker-glow-soft);
-    transform: translate(-50%, -50%) scale(1.14);
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 0 9px var(--marker-glow-soft),
+      0 0 18px var(--marker-glow),
+      0 0 29px var(--marker-glow-soft),
+      0 8px 16px rgba(0, 8, 22, 0.38);
   }
 }
 
@@ -1697,17 +1760,6 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
-.screen-map-stage__device-legend__title {
-  flex-shrink: 0;
-  margin: 0;
-  padding-right: 4px;
-  border-right: 1px solid rgba(120, 190, 255, 0.22);
-  color: rgba(214, 237, 255, 0.92);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
 .screen-map-stage__device-legend__items {
   display: flex;
   flex-wrap: wrap;
@@ -1725,29 +1777,50 @@ onBeforeUnmount(() => {
   color: rgba(220, 235, 255, 0.9);
 }
 
-.screen-map-stage__device-legend__swatch {
+/* 图例图标：在 16px 基准上再放大 50% → 24px 外框 / 17px 内图 */
+.screen-map-stage__device-legend__icon-wrap {
+  display: flex;
   flex-shrink: 0;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  background: var(--marker-core);
-  box-shadow: 0 0 8px var(--marker-glow-soft), 0 0 14px var(--marker-glow);
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.2), transparent 52%),
+    linear-gradient(165deg, rgba(6, 22, 52, 0.9), rgba(4, 14, 36, 0.86));
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 0 6px var(--marker-glow-soft),
+    0 0 12px var(--marker-glow);
 }
 
-.screen-map-stage__device-legend__swatch.is-pulse-swatch {
-  animation: screen-map-legend-swatch-pulse 2s ease-in-out infinite;
+.screen-map-stage__device-legend__icon {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
 }
 
-@keyframes screen-map-legend-swatch-pulse {
+.screen-map-stage__device-legend__icon-wrap.is-pulse-swatch {
+  animation: screen-map-legend-icon-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes screen-map-legend-icon-pulse {
   0%,
   100% {
-    transform: scale(1);
-    opacity: 1;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.3),
+      0 0 5px var(--marker-glow-soft),
+      0 0 11px var(--marker-glow);
   }
   50% {
-    transform: scale(1.08);
-    opacity: 0.92;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.3),
+      0 0 9px var(--marker-glow-soft),
+      0 0 17px var(--marker-glow);
   }
 }
 

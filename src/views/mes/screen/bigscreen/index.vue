@@ -14,48 +14,36 @@
       />
 
       <div class="bigscreen-shell__viewport">
-        <!-- 顶栏移出带 transform 的画布，才能在视口内水平居中 -->
-        <div class="screen-header-anchor" :style="headerAnchorStyle">
-          <div class="screen-header-scaler" :style="headerScalerStyle">
-            <header class="screen-header">
-              <div class="screen-header__left">
-                <button class="screen-chip screen-chip--home" type="button" @click="goHome">
-                  <Icon icon="ep:home-filled" :size="16" />
-                  <span>返回首页</span>
-                </button>
-                <div class="screen-chip screen-chip--active">驾驶舱首页</div>
-              </div>
-
-              <div class="screen-header__center">
-                <div class="screen-title">
-                  <div class="screen-title__line screen-title__line--left"></div>
-                  <div class="screen-title__main">
-                    <span>{{ overview.title }}</span>
-                  </div>
-                  <div class="screen-title__line screen-title__line--right"></div>
-                </div>
-              </div>
-
-              <div class="screen-header__right">
-                <div class="screen-clock">
-                  <div class="screen-clock__label">当前时间</div>
-                  <div class="screen-clock__value">{{ currentTime }}</div>
-                </div>
-              </div>
-            </header>
-          </div>
-        </div>
-
+        <!-- 整页 3840×2160 单一 scale，避免侧栏二次缩放 + 拉伸高度导致卡片比例失调 -->
         <div class="bigscreen-canvas" :style="canvasStyle">
-            <div
-              v-show="sideRailsOpen"
-              class="screen-float-layer screen-float-layer--left"
-              :style="leftRailFixedStyle"
-            >
-              <div
-                class="screen-rail-scale-inner screen-rail-scale-inner--col"
-                :style="leftRailScaleStyle"
-              >
+          <header class="screen-header">
+            <div class="screen-header__left">
+              <button class="screen-chip screen-chip--home" type="button" @click="goHome">
+                <Icon icon="ep:home-filled" :size="16" />
+                <span>返回首页</span>
+              </button>
+              <div class="screen-chip screen-chip--active">驾驶舱首页</div>
+            </div>
+
+            <div class="screen-header__center">
+              <div class="screen-title">
+                <div class="screen-title__line screen-title__line--left"></div>
+                <div class="screen-title__main">
+                  <span>{{ overview.title }}</span>
+                </div>
+                <div class="screen-title__line screen-title__line--right"></div>
+              </div>
+            </div>
+
+            <div class="screen-header__right">
+              <div class="screen-clock">
+                <div class="screen-clock__label">当前时间</div>
+                <div class="screen-clock__value">{{ currentTime }}</div>
+              </div>
+            </div>
+          </header>
+
+            <div v-show="sideRailsOpen" class="screen-float-layer screen-float-layer--left">
               <section class="screen-column screen-column--left">
               <ScreenPanel
                 title="产业概览"
@@ -140,11 +128,10 @@
               </ScreenPanel>
 
               </section>
-              </div>
             </div>
 
-            <!-- 与左右侧栏同宽的「中间带」固定层，不盖住顶栏标题 -->
-            <div class="screen-map-hud" :style="mapHudLayerStyle">
+            <!-- 中间 HUD：设计稿坐标，与左右栏宽度联动 -->
+            <div class="screen-map-hud" :style="mapHudInsetStyle">
               <div class="screen-map-hud__topstats">
                 <div class="stage-stat">
                   <div class="stage-stat__halo"></div>
@@ -170,12 +157,9 @@
               </div>
             </div>
 
-            <div class="screen-float-rail screen-float-rail--right" :style="rightRailFixedStyle">
-              <div
-                class="screen-rail-scale-inner screen-rail-scale-inner--row"
-                :style="rightRailScaleStyle"
-              >
-              <div class="screen-float-rail__actions" @pointerdown.stop>
+            <div class="screen-float-rail screen-float-rail--right" :style="rightRailWidthStyle">
+              <div class="screen-float-rail__inner" @pointerdown.stop>
+              <div class="screen-float-rail__actions">
                 <button type="button" class="screen-rails-collapse" @click="sideRailsOpen = false">
                   收起
                 </button>
@@ -298,7 +282,6 @@
               v-show="!sideRailsOpen"
               type="button"
               class="screen-rails-expand"
-              :style="railsExpandButtonStyle"
               @pointerdown.stop
               @click="sideRailsOpen = true"
             >
@@ -424,124 +407,42 @@ const canvasLeftPx = computed(() => {
   return Math.max(0, (vw - sw) / 2)
 })
 
-/** 侧栏贴视口左右缘后，地图适配中间可视区（与固定侧栏宽度一致，不再依赖画布水平偏移） */
-const mapFitInsetLeftPx = computed(
-  () =>
-    CANVAS_H_GUTTER_PX + (sideRailsOpen.value ? DESIGN_LEFT_RAIL * canvasScale.value : 0)
-)
-
-const mapFitInsetRightPx = computed(() => {
-  const s = canvasScale.value
-  return (
-    CANVAS_H_GUTTER_PX +
-    (DESIGN_RIGHT_ACTIONS + DESIGN_RIGHT_RAIL_GAP + (sideRailsOpen.value ? DESIGN_RIGHT_PANELS : 0)) *
-      s
-  )
-})
-
 /** 画布纵向居中后的顶部偏移（与 canvasStyle.top 一致） */
 const canvasTopPx = computed(
   () => (viewportHeight.value - DESIGN_HEIGHT * canvasScale.value) / 2
 )
 
-/** 侧栏顶缘：画布顶 + 顶栏设计高（不再经过 screen-main） */
-const railTopPx = computed(() => canvasTopPx.value + 140 * canvasScale.value)
-
-/** 中间 HUD 顶距：顶栏下缘后再下移一段设计稿距离，避免压住标题 */
-const mapHudTopPx = computed(() => railTopPx.value + 48 * canvasScale.value)
-
-/** 与地图 fit 左右内边距一致，三圆统计与分布图标题只在左右侧栏之间的中间带展示 */
-const mapHudLayerStyle = computed(() => ({
-  position: 'fixed' as const,
-  zIndex: 22,
-  top: `${mapHudTopPx.value}px`,
-  left: `${mapFitInsetLeftPx.value}px`,
-  right: `${mapFitInsetRightPx.value}px`,
-  pointerEvents: 'none' as const
-}))
-
-/** 设计坐标系内高度，使 scale 后恰好铺满视口剩余高度 */
-const railInnerHeightDesign = computed(() => {
-  const pxH = viewportHeight.value - railTopPx.value - CANVAS_H_GUTTER_PX
-  const s = canvasScale.value
-  return Math.max(240, pxH / s)
-})
-
-const rightRailDesignWidth = computed(() =>
-  DESIGN_RIGHT_ACTIONS + (sideRailsOpen.value ? DESIGN_RIGHT_RAIL_GAP + DESIGN_RIGHT_PANELS : 0)
+/** 右侧栏设计稿总宽：收起时仅操作条；展开时 116 + 10 + 860 */
+const designRightRailWidthPx = computed(() =>
+  sideRailsOpen.value
+    ? DESIGN_RIGHT_ACTIONS + DESIGN_RIGHT_RAIL_GAP + DESIGN_RIGHT_PANELS
+    : DESIGN_RIGHT_ACTIONS
 )
 
-const headerAnchorStyle = computed(() => {
+/** 地图中间带：与画布内左右浮层在屏幕上的投影一致（避免二次 scale 与 fit 不一致） */
+const mapFitInsetLeftPx = computed(() => {
   const s = canvasScale.value
-  return {
-    position: 'fixed' as const,
-    zIndex: 24,
-    left: '0',
-    top: `${canvasTopPx.value}px`,
-    width: '100%',
-    height: `${140 * s}px`,
-    display: 'flex',
-    justifyContent: 'center' as const,
-    alignItems: 'flex-start' as const,
-    pointerEvents: 'none' as const
-  }
+  const cl = canvasLeftPx.value
+  return cl + (sideRailsOpen.value ? DESIGN_LEFT_RAIL * s : 0)
 })
 
-const headerScalerStyle = computed(() => ({
-  width: '3840px',
-  height: '140px',
-  flexShrink: 0,
-  transform: `scale(${canvasScale.value})`,
-  transformOrigin: 'top center' as const,
-  pointerEvents: 'auto' as const
+const mapFitInsetRightPx = computed(() => {
+  const s = canvasScale.value
+  const vw = viewportWidth.value
+  const cl = canvasLeftPx.value
+  const railW = designRightRailWidthPx.value * s
+  return vw - cl - DESIGN_WIDTH * s + railW
+})
+
+/** 中间 HUD 在设计稿内的左右边距（与侧栏同宽） */
+const mapHudInsetStyle = computed(() => ({
+  left: sideRailsOpen.value ? `${DESIGN_LEFT_RAIL}px` : '0',
+  right: `${designRightRailWidthPx.value}px`
 }))
 
-const leftRailFixedStyle = computed(() => {
-  const s = canvasScale.value
-  return {
-    position: 'fixed' as const,
-    zIndex: 30,
-    left: `${CANVAS_H_GUTTER_PX}px`,
-    top: `${railTopPx.value}px`,
-    bottom: `${CANVAS_H_GUTTER_PX}px`,
-    width: `${DESIGN_LEFT_RAIL * s}px`,
-    pointerEvents: 'auto' as const
-  }
-})
-
-const leftRailScaleStyle = computed(() => ({
-  width: '980px',
-  height: `${railInnerHeightDesign.value}px`,
-  transform: `scale(${canvasScale.value})`,
-  transformOrigin: 'top left'
+const rightRailWidthStyle = computed(() => ({
+  width: `${designRightRailWidthPx.value}px`
 }))
-
-const rightRailFixedStyle = computed(() => {
-  const s = canvasScale.value
-  const w = rightRailDesignWidth.value * s
-  return {
-    position: 'fixed' as const,
-    zIndex: 30,
-    right: `${CANVAS_H_GUTTER_PX}px`,
-    top: `${railTopPx.value}px`,
-    bottom: `${CANVAS_H_GUTTER_PX}px`,
-    width: `${w}px`,
-    pointerEvents: 'auto' as const
-  }
-})
-
-const rightRailScaleStyle = computed(() => ({
-  width: `${rightRailDesignWidth.value}px`,
-  height: `${railInnerHeightDesign.value}px`,
-  transform: `scale(${canvasScale.value})`,
-  transformOrigin: 'top right'
-}))
-
-const railsExpandButtonStyle = computed(() => {
-  const s = canvasScale.value
-  const rightPx = CANVAS_H_GUTTER_PX + (DESIGN_RIGHT_ACTIONS + DESIGN_RIGHT_RAIL_GAP) * s
-  return { right: `${rightPx}px` }
-})
 
 let timer: ReturnType<typeof setInterval> | undefined
 let galleryTimer: ReturnType<typeof setInterval> | undefined
@@ -1274,15 +1175,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   transform-origin: top left;
   pointer-events: none;
-  overflow: visible;
-}
-
-.screen-header-anchor {
-  box-sizing: border-box;
-}
-
-.screen-header-scaler {
-  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .screen-header {
@@ -1295,7 +1188,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 140px;
   box-sizing: border-box;
-  padding: 18px 12px 0 8px;
+  padding: 18px 26px 0 0;
   pointer-events: auto;
 }
 
@@ -1460,43 +1353,44 @@ onBeforeUnmount(() => {
 }
 
 .screen-float-layer--left {
-  /* 定位与宽高由 :style 固定到视口左侧 */
+  position: absolute;
+  z-index: 30;
+  top: 140px;
+  bottom: 0;
+  left: 0;
+  width: 980px;
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-
-.screen-rail-scale-inner {
-  flex: 1;
-  min-height: 0;
-  /* scale 后视觉尺寸与固定侧栏一致，不能用 hidden 裁切未缩放前的设计宽度 */
-  overflow: visible;
-  pointer-events: auto;
-}
-
-.screen-rail-scale-inner--col {
-  display: flex;
-  flex-direction: column;
-}
-
-.screen-rail-scale-inner--row {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: 10px;
+  box-sizing: border-box;
 }
 
 .screen-float-rail {
   pointer-events: auto;
 }
 
+/* 必须形成「定高 → 子项 flex 填满」链，否则右侧列 height:100% 会随内容无限增高，grid 的 fr 失效 */
 .screen-float-rail--right {
-  /* 定位与宽高由 :style 固定到视口右侧 */
+  position: absolute;
+  z-index: 30;
+  top: 140px;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.screen-float-rail__inner {
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  gap: 0;
+  gap: 10px;
+  flex: 1 1 0;
   min-height: 0;
+  width: 100%;
 }
 
 .screen-float-rail__actions {
@@ -1516,10 +1410,12 @@ onBeforeUnmount(() => {
 
 .screen-float-layer--panels {
   width: 860px;
-  flex-shrink: 0;
+  flex: 0 0 860px;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .screen-rails-collapse {
@@ -1581,8 +1477,9 @@ onBeforeUnmount(() => {
 }
 
 .screen-rails-expand {
-  position: fixed;
+  position: absolute;
   top: 50%;
+  right: 132px;
   z-index: 28;
   padding: 20px 14px;
   border-radius: 14px 0 0 14px;
@@ -1619,16 +1516,60 @@ onBeforeUnmount(() => {
   grid-template-rows: 1fr 1fr;
 }
 
+/* 三卡片竖直比例 35% : 35% : 30%（用 fr 在扣掉 gap 后分配剩余高度；父级须为定高） */
 .screen-column--right {
-  grid-template-rows: 0.76fr 0.88fr 0.86fr;
+  grid-template-rows: minmax(0, 35fr) minmax(0, 35fr) minmax(0, 30fr);
+  overflow: hidden;
+}
+
+.screen-column--right > :deep(.screen-panel) {
+  height: 100%;
+  min-height: 0;
+}
+
+.screen-column--right > :deep(.screen-panel .screen-panel__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.screen-column--right .weather-cards,
+.screen-column--right .panel-kpis {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.screen-column--right .panel-chart--weather,
+.screen-column--right .panel-chart--crop {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-column--right .panel-chart--weather > :deep(div),
+.screen-column--right .panel-chart--crop > :deep(div) {
+  flex: 1 1 0;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .screen-map-hud {
+  position: absolute;
+  z-index: 22;
+  top: 188px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
   box-sizing: border-box;
+  pointer-events: none;
 }
 
 .screen-map-hud__topstats {
@@ -1849,16 +1790,6 @@ onBeforeUnmount(() => {
   margin-bottom: -8px;
 }
 
-.panel-chart--weather {
-  height: 320px;
-  margin-top: 18px;
-  margin-bottom: -6px;
-}
-
-.panel-chart--crop {
-  height: 410px;
-}
-
 .gallery-stage {
   position: relative;
   display: grid;
@@ -2010,6 +1941,11 @@ onBeforeUnmount(() => {
   position: relative;
   height: 100%;
   overflow: hidden;
+}
+
+.screen-column--right .event-marquee:not(.is-static) {
+  flex: 1;
+  min-height: 0;
 }
 
 .event-marquee--dense {

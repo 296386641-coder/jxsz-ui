@@ -21,7 +21,7 @@
             class="portal-card"
             :class="`portal-card--${entry.key}`"
             type="button"
-            @click="router.push(entry.path)"
+            @click="onEntryClick(entry)"
           >
             <span class="portal-card__shell"></span>
             <span class="portal-card__bezel"></span>
@@ -124,11 +124,24 @@ defineOptions({ name: 'PortalPage' })
 const router = useRouter()
 
 const entries = [
-  { key: 'cockpit', title: '产业驾驶舱', path: '/portal-target/cockpit' },
+  { key: 'cockpit', title: '产业驾驶舱', path: '/bigscreen/index' },
   { key: 'iot', title: '物联网管理', path: '/portal-target/iot-overview' },
   { key: 'farm', title: '基地农事生产管理', path: '/portal-target/park-manage' },
   { key: 'growth', title: '生长监测模型', path: '/portal-target/growth-cycle' }
 ] as const
+
+/** 产业驾驶舱 → 驾驶舱首页（与 JumpBigscreen、基地/设备页回跳逻辑一致） */
+const onEntryClick = (entry: (typeof entries)[number]) => {
+  if (entry.key === 'cockpit') {
+    if (router.hasRoute('MesScreenBigscreen')) {
+      void router.push({ name: 'MesScreenBigscreen' })
+    } else {
+      window.location.assign(`${window.location.origin}/bigscreen/index`)
+    }
+    return
+  }
+  void router.push(entry.path)
+}
 </script>
 
 <style scoped lang="scss">
