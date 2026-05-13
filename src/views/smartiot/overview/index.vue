@@ -1,5 +1,6 @@
 <template>
-  <ContentWrap class="farm-statistics-page">
+  <div class="farm-statistics-root">
+  <ContentWrap class="farm-statistics-page farm-statistics-page--compact">
     <div class="farm-statistics-page__hero">
       <div>
         <div class="farm-statistics-page__title">数智精准化智能统计</div>
@@ -42,7 +43,7 @@
     </div>
   </ContentWrap>
 
-  <ContentWrap>
+  <ContentWrap class="farm-statistics-section">
     <div class="farm-statistics-kpis">
       <div
         v-for="item in summaryCards"
@@ -61,10 +62,10 @@
     </div>
   </ContentWrap>
 
-  <ContentWrap>
-    <el-row :gutter="16">
-      <el-col :xs="24" :xl="16">
-        <el-card shadow="never" class="farm-statistics-card farm-statistics-card--tall">
+  <ContentWrap class="farm-statistics-section">
+    <el-row :gutter="12">
+      <el-col :xs="24" :xl="24">
+        <el-card shadow="never" class="farm-statistics-card">
           <template #header>
             <div class="farm-statistics-card__header">
               <div>
@@ -74,43 +75,26 @@
               <el-button link type="primary" @click="goToModule('park')">查看园区信息管理</el-button>
             </div>
           </template>
-          <Echart :height="380" :options="parkAreaChartOptions" @chart-click="goToModule('park')" />
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :xl="8">
-        <el-card shadow="never" class="farm-statistics-card farm-statistics-card--tall">
-          <template #header>
-            <div class="farm-statistics-card__header">
-              <div>
-                <div class="farm-statistics-card__title">作物结构占比</div>
-                <div class="farm-statistics-card__desc">按品类统计作物数量与结构，用于评估生产布局。</div>
-              </div>
-              <el-button link type="primary" @click="goToModule('crop')">查看作物管理</el-button>
-            </div>
-          </template>
-          <Echart :height="380" :options="cropCategoryChartOptions" @chart-click="goToModule('crop')" />
+          <Echart :height="chartH.primary" :options="parkAreaChartOptions" @chart-click="goToModule('park')" />
         </el-card>
       </el-col>
     </el-row>
-  </ContentWrap>
-
-  <ContentWrap>
-    <el-row :gutter="16">
-      <el-col :xs="24" :xl="14">
+    <el-row :gutter="12" class="mt-12px">
+      <el-col :xs="24" :xl="12">
         <el-card shadow="never" class="farm-statistics-card">
           <template #header>
             <div class="farm-statistics-card__header">
               <div>
-                <div class="farm-statistics-card__title">近 6 个月农事执行趋势</div>
-                <div class="farm-statistics-card__desc">对比任务创建量与完成记录量，观察执行闭环效率。</div>
+                <div class="farm-statistics-card__title">作物品种占比</div>
+                <div class="farm-statistics-card__desc">按种植计划中各品种种植面积（亩）汇总，口径与产业驾驶舱大屏一致。</div>
               </div>
-              <el-button link type="primary" @click="goToModule('task')">查看农事任务管理</el-button>
+              <el-button link type="primary" @click="goToModule('plan')">查看种植计划</el-button>
             </div>
           </template>
-          <Echart :height="360" :options="taskTrendChartOptions" @chart-click="handleTaskTrendClick" />
+          <Echart :height="chartH.primary" :options="cropVarietyChartOptions" @chart-click="goToModule('plan')" />
         </el-card>
       </el-col>
-      <el-col :xs="24" :xl="10">
+      <el-col :xs="24" :xl="12">
         <el-card shadow="never" class="farm-statistics-card">
           <template #header>
             <div class="farm-statistics-card__header">
@@ -121,14 +105,33 @@
               <el-button link type="primary" @click="goToModule('task')">查看农事任务管理</el-button>
             </div>
           </template>
-          <Echart :height="360" :options="taskStatusChartOptions" @chart-click="goToModule('task')" />
+          <Echart :height="chartH.primary" :options="taskStatusChartOptions" @chart-click="goToModule('task')" />
         </el-card>
       </el-col>
     </el-row>
   </ContentWrap>
 
-  <ContentWrap>
-    <el-row :gutter="16">
+  <ContentWrap class="farm-statistics-section">
+    <el-row :gutter="12">
+      <el-col :xs="24" :xl="24">
+        <el-card shadow="never" class="farm-statistics-card">
+          <template #header>
+            <div class="farm-statistics-card__header">
+              <div>
+                <div class="farm-statistics-card__title">近 6 个月农事执行趋势</div>
+                <div class="farm-statistics-card__desc">对比任务创建量与完成记录量，观察执行闭环效率。</div>
+              </div>
+              <el-button link type="primary" @click="goToModule('task')">查看农事任务管理</el-button>
+            </div>
+          </template>
+          <Echart :height="chartH.secondary" :options="taskTrendChartOptions" @chart-click="handleTaskTrendClick" />
+        </el-card>
+      </el-col>
+    </el-row>
+  </ContentWrap>
+
+  <ContentWrap class="farm-statistics-section">
+    <el-row :gutter="12">
       <el-col :xs="24" :xl="12">
         <el-card shadow="never" class="farm-statistics-card">
           <template #header>
@@ -140,7 +143,7 @@
               <el-button link type="primary" @click="goToModule('record')">查看农事记录</el-button>
             </div>
           </template>
-          <Echart :height="340" :options="farmTypeRankChartOptions" @chart-click="goToModule('record')" />
+          <Echart :height="chartH.tertiary" :options="farmTypeRankChartOptions" @chart-click="goToModule('record')" />
         </el-card>
       </el-col>
       <el-col :xs="24" :xl="12">
@@ -154,14 +157,14 @@
               <el-button link type="primary" @click="goToModule('materialPurchase')">查看农资模块</el-button>
             </div>
           </template>
-          <Echart :height="340" :options="materialStatusChartOptions" @chart-click="handleMaterialChartClick" />
+          <Echart :height="chartH.tertiary" :options="materialStatusChartOptions" @chart-click="handleMaterialChartClick" />
         </el-card>
       </el-col>
     </el-row>
   </ContentWrap>
 
-  <ContentWrap>
-    <el-row :gutter="16">
+  <ContentWrap class="farm-statistics-section">
+    <el-row :gutter="12">
       <el-col :xs="24" :xl="9">
         <el-card shadow="never" class="farm-statistics-card">
           <template #header>
@@ -196,7 +199,13 @@
               <el-button link type="primary" @click="goToModule('record')">查看农事记录</el-button>
             </div>
           </template>
-          <el-table :data="recentRecordRows" stripe @row-click="goToModule('record')">
+          <el-table
+            :data="recentRecordRows"
+            stripe
+            size="small"
+            :max-height="240"
+            @row-click="goToModule('record')"
+          >
             <el-table-column label="基地名称" prop="baseName" min-width="130" />
             <el-table-column label="地块名称" prop="plotName" min-width="130" />
             <el-table-column label="农事类型" prop="farmTypeName" min-width="120" />
@@ -213,6 +222,7 @@
       </el-col>
     </el-row>
   </ContentWrap>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -225,10 +235,14 @@ import { SmartIotMaterialInventoryApi, SmartIotMaterialInventoryVO } from '@/api
 import { MATERIAL_ORDER_STATUS_OPTIONS, SmartIotMaterialPurchaseApi, SmartIotMaterialPurchaseVO } from '@/api/smartiot/material/purchase'
 import { SmartIotParkApi, SmartIotParkVO } from '@/api/smartiot/park'
 import { SmartIotPlantPlanApi, SmartIotPlantPlanVO } from '@/api/smartiot/plan'
+import { buildCropShareFromPlans } from '@/utils/smartiot/planVarietyShare'
 import { SmartIotFarmRecordApi, SmartIotFarmRecordVO } from '@/api/smartiot/record'
 import { SmartIotFarmTaskApi, SmartIotFarmTaskVO, TASK_STATUS_OPTIONS } from '@/api/smartiot/task'
 
 defineOptions({ name: 'SmartIotFarmOverview' })
+
+/** 紧凑布局下的图表高度（px） */
+const chartH = { primary: 260, secondary: 230, tertiary: 210 } as const
 
 type SummaryCard = {
   key: string
@@ -388,27 +402,35 @@ const parkAreaChartOptions = computed<EChartsOption>(() => {
   const rows = filteredParks.value
   return {
     tooltip: { trigger: 'axis' },
-    legend: { top: 0 },
-    grid: { left: 24, right: 24, bottom: 24, containLabel: true },
-    xAxis: { type: 'category', data: rows.map((item) => item.parkName) },
-    yAxis: [{ type: 'value', name: '面积(亩)' }, { type: 'value', name: '地块数', splitLine: { show: false } }],
+    legend: { top: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
+    grid: { left: 20, right: 18, bottom: 18, top: 28, containLabel: true },
+    xAxis: { type: 'category', data: rows.map((item) => item.parkName), axisLabel: { fontSize: 11 } },
+    yAxis: [
+      { type: 'value', name: '面积(亩)', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 } },
+      { type: 'value', name: '地块数', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 }, splitLine: { show: false } }
+    ],
     series: [
-      { name: '基地面积', type: 'bar', barMaxWidth: 26, itemStyle: { color: '#5B8FF9', borderRadius: [8, 8, 0, 0] }, data: rows.map((item) => Number(item.area || 0)) },
-      { name: '地块数量', type: 'line', smooth: true, yAxisIndex: 1, itemStyle: { color: '#5AD8A6' }, data: rows.map((item) => item.plotList?.length || 0) }
+      { name: '基地面积', type: 'bar', barMaxWidth: 22, itemStyle: { color: '#5B8FF9', borderRadius: [6, 6, 0, 0] }, data: rows.map((item) => Number(item.area || 0)) },
+      { name: '地块数量', type: 'line', smooth: true, yAxisIndex: 1, symbolSize: 5, itemStyle: { color: '#5AD8A6' }, data: rows.map((item) => item.plotList?.length || 0) }
     ]
   }
 })
 
-const cropCategoryChartOptions = computed<EChartsOption>(() => {
-  const map = filteredCrops.value.reduce((acc, item) => {
-    const key = item.categoryName || '未分类'
-    acc[key] = (acc[key] || 0) + 1
-    return acc
-  }, {} as Record<string, number>)
+/** 与大屏「作物品种占比」相同：种植计划 × varietyName × 种植面积（亩） */
+const cropVarietyChartOptions = computed<EChartsOption>(() => {
+  const data = buildCropShareFromPlans(filteredPlans.value, parkRows.value)
   return {
-    tooltip: { trigger: 'item' },
-    legend: { bottom: 0 },
-    series: [{ type: 'pie', radius: ['42%', '68%'], center: ['50%', '44%'], label: { formatter: '{b}\n{d}%' }, data: Object.keys(map).map((key) => ({ name: key, value: map[key] })) }]
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 亩 ({d}%)' },
+    legend: { bottom: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
+    series: [
+      {
+        type: 'pie',
+        radius: ['36%', '58%'],
+        center: ['50%', '46%'],
+        label: { fontSize: 11, formatter: '{b}\n{d}%' },
+        data: data.map((item) => ({ name: item.name, value: item.value }))
+      }
+    ]
   }
 })
 
@@ -425,24 +447,25 @@ const taskTrendChartOptions = computed<EChartsOption>(() => {
   })
   return {
     tooltip: { trigger: 'axis' },
-    legend: { top: 0 },
-    grid: { left: 24, right: 24, bottom: 24, containLabel: true },
-    xAxis: { type: 'category', data: lastSixMonths.value },
-    yAxis: { type: 'value', name: '数量' },
+    legend: { top: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
+    grid: { left: 20, right: 18, bottom: 18, top: 28, containLabel: true },
+    xAxis: { type: 'category', data: lastSixMonths.value, axisLabel: { fontSize: 11 } },
+    yAxis: { type: 'value', name: '数量', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 } },
     series: [
-      { name: '农事任务', type: 'bar', barMaxWidth: 24, itemStyle: { color: '#6C5CE7', borderRadius: [8, 8, 0, 0] }, data: lastSixMonths.value.map((key) => taskMap[key]) },
-      { name: '完成记录', type: 'line', smooth: true, itemStyle: { color: '#FF9D4D' }, data: lastSixMonths.value.map((key) => recordMap[key]) }
+      { name: '农事任务', type: 'bar', barMaxWidth: 20, itemStyle: { color: '#6C5CE7', borderRadius: [6, 6, 0, 0] }, data: lastSixMonths.value.map((key) => taskMap[key]) },
+      { name: '完成记录', type: 'line', smooth: true, symbolSize: 5, itemStyle: { color: '#FF9D4D' }, data: lastSixMonths.value.map((key) => recordMap[key]) }
     ]
   }
 })
 
 const taskStatusChartOptions = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'item' },
-  legend: { bottom: 0 },
+  legend: { bottom: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
   series: [{
     type: 'pie',
-    radius: ['38%', '66%'],
-    label: { formatter: '{b}\n{c}' },
+    radius: ['34%', '56%'],
+    center: ['50%', '46%'],
+    label: { fontSize: 11, formatter: '{b}\n{c}' },
     data: TASK_STATUS_OPTIONS.map((item) => ({
       name: item.label,
       value: filteredTasks.value.filter((task) => task.status === item.value).length
@@ -460,10 +483,10 @@ const farmTypeRankChartOptions = computed<EChartsOption>(() => {
   ).sort((a, b) => b[1] - a[1]).slice(0, 8)
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: 90, right: 24, bottom: 24, top: 16, containLabel: true },
-    xAxis: { type: 'value' },
-    yAxis: { type: 'category', data: rows.map((item) => item[0]) },
-    series: [{ type: 'bar', data: rows.map((item) => item[1]), barMaxWidth: 18, itemStyle: { color: '#36CFC9', borderRadius: [0, 10, 10, 0] } }]
+    grid: { left: 72, right: 16, bottom: 16, top: 10, containLabel: true },
+    xAxis: { type: 'value', axisLabel: { fontSize: 11 } },
+    yAxis: { type: 'category', data: rows.map((item) => item[0]), axisLabel: { fontSize: 11 } },
+    series: [{ type: 'bar', data: rows.map((item) => item[1]), barMaxWidth: 16, itemStyle: { color: '#36CFC9', borderRadius: [0, 6, 6, 0] } }]
   }
 })
 
@@ -472,13 +495,16 @@ const materialStatusChartOptions = computed<EChartsOption>(() => {
   const inventoryTopRows = [...filteredInventory.value].sort((a, b) => Number(b.stockQuantity || 0) - Number(a.stockQuantity || 0)).slice(0, 5)
   return {
     tooltip: { trigger: 'axis' },
-    legend: { top: 0 },
-    grid: { left: 24, right: 24, bottom: 40, containLabel: true },
-    xAxis: [{ type: 'category', data: MATERIAL_ORDER_STATUS_OPTIONS }],
-    yAxis: [{ type: 'value', name: '采购单数' }, { type: 'value', name: '库存数量', splitLine: { show: false } }],
+    legend: { top: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
+    grid: { left: 20, right: 18, bottom: 32, top: 28, containLabel: true },
+    xAxis: [{ type: 'category', data: MATERIAL_ORDER_STATUS_OPTIONS, axisLabel: { fontSize: 10, interval: 0, rotate: 0 } }],
+    yAxis: [
+      { type: 'value', name: '采购单数', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 } },
+      { type: 'value', name: '库存数量', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 11 }, splitLine: { show: false } }
+    ],
     series: [
-      { name: '采购状态分布', type: 'bar', barMaxWidth: 24, itemStyle: { color: '#F6BD16', borderRadius: [8, 8, 0, 0] }, data: purchaseStatusData },
-      { name: '库存 Top5', type: 'line', smooth: true, yAxisIndex: 1, itemStyle: { color: '#5B8FF9' }, data: MATERIAL_ORDER_STATUS_OPTIONS.map((_, index) => Number(inventoryTopRows[index]?.stockQuantity || 0)) }
+      { name: '采购状态分布', type: 'bar', barMaxWidth: 20, itemStyle: { color: '#F6BD16', borderRadius: [6, 6, 0, 0] }, data: purchaseStatusData },
+      { name: '库存 Top5', type: 'line', smooth: true, yAxisIndex: 1, symbolSize: 5, itemStyle: { color: '#5B8FF9' }, data: MATERIAL_ORDER_STATUS_OPTIONS.map((_, index) => Number(inventoryTopRows[index]?.stockQuantity || 0)) }
     ]
   }
 })
@@ -540,38 +566,54 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.farm-statistics-root :deep(.el-card__header) {
+  padding: 10px 14px;
+  min-height: auto;
+}
+
+.farm-statistics-root :deep(.el-card__body) {
+  padding: 10px 14px 12px;
+}
+
+/* ContentWrap 默认 mb-15px，整页略收紧垂直间距 */
+.farm-statistics-root :deep(.mb-15px) {
+  margin-bottom: 10px !important;
+}
+
 .farm-statistics-page__hero {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .farm-statistics-page__title {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: #1f2f3d;
+  line-height: 1.25;
 }
 .farm-statistics-page__desc {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.7;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--el-text-color-secondary);
+  max-width: 920px;
 }
 .farm-statistics-page__filters {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .farm-statistics-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 10px;
 }
 .farm-statistics-kpi {
-  padding: 20px;
-  border-radius: 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
   background: linear-gradient(135deg, rgba(91, 143, 249, 0.12), rgba(54, 207, 201, 0.08)), #fff;
   border: 1px solid rgba(91, 143, 249, 0.12);
 }
@@ -580,70 +622,73 @@ onMounted(async () => {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .farm-statistics-kpi--clickable:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: rgba(91, 143, 249, 0.38);
-  box-shadow: 0 14px 28px rgba(91, 143, 249, 0.12);
+  box-shadow: 0 8px 16px rgba(91, 143, 249, 0.1);
 }
 .farm-statistics-kpi__label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--el-text-color-secondary);
+  line-height: 1.3;
 }
 .farm-statistics-kpi__value {
-  margin-top: 14px;
-  font-size: 30px;
+  margin-top: 6px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.1;
   color: #1f2f3d;
 }
 .farm-statistics-kpi__unit {
-  margin-left: 4px;
-  font-size: 14px;
+  margin-left: 2px;
+  font-size: 12px;
   font-weight: 500;
   color: #5b8ff9;
 }
 .farm-statistics-kpi__link {
-  margin-top: 14px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 11px;
   color: #5b8ff9;
+  line-height: 1.3;
 }
 .farm-statistics-kpi__hint {
-  margin-top: 12px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
   color: #5f6b7a;
 }
 .farm-statistics-card {
-  border-radius: 18px;
-}
-.farm-statistics-card--tall {
-  min-height: 460px;
+  border-radius: 12px;
 }
 .farm-statistics-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .farm-statistics-card__title {
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
   color: #1f2f3d;
+  line-height: 1.3;
 }
 .farm-statistics-card__desc {
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--el-text-color-secondary);
 }
 .farm-statistics-alerts {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 .farm-statistics-alerts__item {
-  padding: 14px 16px;
-  border-radius: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
   background: linear-gradient(135deg, rgba(255, 157, 77, 0.12), rgba(250, 173, 20, 0.08));
   border: 1px solid rgba(255, 157, 77, 0.18);
-  line-height: 1.7;
+  line-height: 1.55;
+  font-size: 12px;
   color: #5f4b32;
 }
 @media (max-width: 1440px) {

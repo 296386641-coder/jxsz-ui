@@ -194,21 +194,21 @@
                   <div class="weather-card" @click.stop="navigateTo(ROUTE_MAP.statistics)">
                     <span>当前温度</span>
                     <div class="metric-value">
-                      <strong>{{ latestWeather.temperature }}</strong>
+                      <strong>{{ latestWeather.temperature != null ? latestWeather.temperature : '—' }}</strong>
                       <em>°C</em>
                     </div>
                   </div>
                   <div class="weather-card" @click.stop="navigateTo(ROUTE_MAP.statistics)">
                     <span>空气湿度</span>
                     <div class="metric-value">
-                      <strong>{{ latestWeather.humidity }}</strong>
+                      <strong>{{ latestWeather.humidity != null ? latestWeather.humidity : '—' }}</strong>
                       <em>%</em>
                     </div>
                   </div>
                   <div class="weather-card" @click.stop="navigateTo(ROUTE_MAP.statistics)">
                     <span>降雨量</span>
                     <div class="metric-value">
-                      <strong>{{ latestWeather.rainfall }}</strong>
+                      <strong>{{ latestWeather.rainfall != null ? latestWeather.rainfall : '—' }}</strong>
                       <em>mm</em>
                     </div>
                   </div>
@@ -516,14 +516,11 @@ const estimatedOutputValue = computed(() => {
 })
 
 const latestWeather = computed(() => {
-  return (
-    overview.weatherTrend[overview.weatherTrend.length - 1] || {
-      time: '',
-      temperature: 0,
-      humidity: 0,
-      rainfall: 0
-    }
-  )
+  const row = overview.weatherTrend[overview.weatherTrend.length - 1]
+  if (!row) {
+    return { time: '', temperature: null as number | null, humidity: null as number | null, rainfall: null as number | null }
+  }
+  return row
 })
 
 const activeGallery = computed(() => {
@@ -717,6 +714,7 @@ const weatherChartOptions = computed<EChartsOption>(() => ({
       name: '温度',
       type: 'line',
       smooth: true,
+      connectNulls: true,
       showSymbol: false,
       lineStyle: { width: 3, color: '#46e0ff' },
       areaStyle: {
@@ -738,6 +736,7 @@ const weatherChartOptions = computed<EChartsOption>(() => ({
       name: '湿度',
       type: 'line',
       smooth: true,
+      connectNulls: true,
       showSymbol: false,
       lineStyle: { width: 3, color: '#5a8dff' },
       data: overview.weatherTrend.map((item) => item.humidity)
@@ -761,7 +760,7 @@ const weatherChartOptions = computed<EChartsOption>(() => ({
           ]
         }
       },
-      data: overview.weatherTrend.map((item) => item.rainfall)
+      data: overview.weatherTrend.map((item) => item.rainfall ?? 0)
     }
   ]
 }))

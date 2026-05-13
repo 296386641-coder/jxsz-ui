@@ -8,6 +8,7 @@ import {
 } from '@/utils/smartiot/deviceOverviewScope'
 import { SmartIotParkApi, SmartIotParkVO } from '@/api/smartiot/park'
 import { SmartIotPlantPlanApi, SmartIotPlantPlanVO } from '@/api/smartiot/plan'
+import { buildCropShareFromPlans, resolvePlanPlantingAreaMu } from '@/utils/smartiot/planVarietyShare'
 import { SmartIotFarmRecordApi, SmartIotFarmRecordVO } from '@/api/smartiot/record'
 import {
   SmartIotWarningMessageApi,
@@ -61,9 +62,11 @@ export interface BigScreenSoilMonitorVO {
 
 export interface BigScreenWeatherTrendVO {
   time: string
-  temperature: number
-  humidity: number
-  rainfall: number
+  /** 该时间桶内无对应采集时为 null，避免与实测 0℃ / 0% 混淆 */
+  temperature: number | null
+  humidity: number | null
+  /** 无雨量记录时为 null；展示时可按 0 处理 */
+  rainfall: number | null
 }
 
 export interface BigScreenDevicePointVO {
@@ -130,6 +133,8 @@ const DEFAULT_MAP_CONFIG: BigScreenMapConfigVO = {
 }
 
 const BIG_PAGE_SIZE = 200
+/** 气象趋势单独按类型拉页：混表前 200 条常为土壤/虫情等，过滤后几乎没有最新气象点 */
+const WEATHER_MONITOR_TYPES = ['空气温度', '空气湿度', '雨量'] as const
 const ENABLE_BIGSCREEN_FALLBACK = true
 
 type PageData<T> = {
@@ -168,6 +173,30 @@ const safeListRequest = async <T>(requester: () => Promise<any>): Promise<T[]> =
     console.error('[bigscreen] list request failed', error)
     return []
   }
+}
+
+/** 各气象监测类型各取一页（按采集时间倒序），保证趋势图用的是最新时段数据 */
+const fetchWeatherCollectionsForBigScreen = async (): Promise<SmartIotDataCollectionVO[]> => {
+  const pages = await Promise.all(
+    WEATHER_MONITOR_TYPES.map((monitorType) =>
+      safePageRequest<SmartIotDataCollectionVO>(() =>
+        SmartIotDataCollectionApi.getDataCollectionPage({
+          pageNo: 1,
+          pageSize: BIG_PAGE_SIZE,
+          monitorType
+        })
+      )
+    )
+  )
+  const merged = pages.flatMap((p) => (p?.list || []) as SmartIotDataCollectionVO[])
+  const seen = new Set<number>()
+  return merged.filter((item) => {
+    const id = item.id
+    if (id == null || id === 0) return true
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
 }
 
 const round = (value: number, digits = 1) => {
@@ -319,43 +348,6 @@ const enrichParksForGallery = async (parks: SmartIotParkVO[]): Promise<SmartIotP
   return [...merged, ...rest]
 }
 
-/** 计划行种植面积（亩）：优先 plantingAreaMu，否则按基地+地块在园区地块档案中补面积 */
-const resolvePlanPlantingAreaMu = (
-  plan: SmartIotPlantPlanVO,
-  parks: SmartIotParkVO[]
-): number => {
-  let mu = parseNumber(plan.plantingAreaMu)
-  if (mu > 0) {
-    return mu
-  }
-  const park = parks.find((p) => p.parkName === plan.baseName)
-  const plot = (park?.plotList || []).find((pl) => pl.plotName === plan.plotName)
-  mu = parseNumber(plot?.area)
-  return mu
-}
-
-/**
- * 作物品种占比：按种植计划中「品种名称」汇总种植面积（亩），与 /smartfarm/plant/plan 口径一致
- */
-const buildCropShareFromPlans = (plans: SmartIotPlantPlanVO[], parks: SmartIotParkVO[]) => {
-  const grouped = plans.reduce(
-    (acc, plan) => {
-      const key = (plan.varietyName || '').trim() || '未填品种'
-      acc[key] = (acc[key] || 0) + resolvePlanPlantingAreaMu(plan, parks)
-      return acc
-    },
-    {} as Record<string, number>
-  )
-
-  return Object.entries(grouped)
-    .filter(([, value]) => value > 0)
-    .map(([name, value]) => ({
-      name,
-      value: round(value, 2)
-    }))
-    .sort((a, b) => b.value - a.value)
-}
-
 const buildScaleAnalysis = (parks: SmartIotParkVO[], plans: SmartIotPlantPlanVO[]) => {
   return parks.map((park) => {
     const basePlans = plans.filter((item) => item.baseName === park.parkName)
@@ -391,44 +383,93 @@ const buildSoilMonitors = (collections: SmartIotDataCollectionVO[]) => {
   }))
 }
 
+/**
+ * 按「MM-DD HH:mm」时间桶聚合；同一桶内各指标取 collectTime 最新的一条。
+ * 某指标在该桶内无记录时输出 null，勿用 0 占位（否则会出现「只有雨量有数据却显示温湿度为 0」的假零点）。
+ */
 const buildWeatherTrend = (collections: SmartIotDataCollectionVO[]) => {
-  const weatherTypes = ['空气温度', '空气湿度', '雨量']
-  const grouped = collections
-    .filter((item) => weatherTypes.includes(item.monitorType) && item.collectTime)
-    .reduce(
-      (acc, item) => {
-        const key = formatTimeLabel(item.collectTime)
-        if (!key) return acc
-        if (!acc[key]) {
-          acc[key] = {
-            time: key,
-            order: dayjs(item.collectTime).valueOf(),
-            temperature: 0,
-            humidity: 0,
-            rainfall: 0
-          }
-        }
-        if (item.monitorType === '空气温度') acc[key].temperature = parseNumber(item.value)
-        if (item.monitorType === '空气湿度') acc[key].humidity = parseNumber(item.value)
-        if (item.monitorType === '雨量') acc[key].rainfall = parseNumber(item.value)
-        return acc
-      },
-      {} as Record<
-        string,
-        {
-          time: string
-          order: number
-          temperature: number
-          humidity: number
-          rainfall: number
-        }
-      >
-    )
+  const weatherTypeSet = new Set<string>(WEATHER_MONITOR_TYPES)
+  type Slot = {
+    time: string
+    temperature: number
+    humidity: number
+    rainfall: number
+    tempTs: number
+    humTs: number
+    rainTs: number
+  }
 
-  return Object.values(grouped)
+  const slots: Record<string, Slot> = {}
+
+  for (const item of collections) {
+    if (!item.collectTime || !weatherTypeSet.has(item.monitorType)) {
+      continue
+    }
+    const key = formatTimeLabel(item.collectTime)
+    if (!key) continue
+    const ts = dayjs(item.collectTime).valueOf()
+    if (!Number.isFinite(ts)) continue
+
+    if (!slots[key]) {
+      slots[key] = {
+        time: key,
+        temperature: 0,
+        humidity: 0,
+        rainfall: 0,
+        tempTs: -1,
+        humTs: -1,
+        rainTs: -1
+      }
+    }
+    const slot = slots[key]
+    if (item.monitorType === '空气温度' && ts >= slot.tempTs) {
+      slot.tempTs = ts
+      slot.temperature = parseNumber(item.value)
+    } else if (item.monitorType === '空气湿度' && ts >= slot.humTs) {
+      slot.humTs = ts
+      slot.humidity = parseNumber(item.value)
+    } else if (item.monitorType === '雨量' && ts >= slot.rainTs) {
+      slot.rainTs = ts
+      slot.rainfall = parseNumber(item.value)
+    }
+  }
+
+  const orderOf = (s: Slot) => {
+    const parts = [s.tempTs, s.humTs, s.rainTs].filter((t) => t >= 0)
+    return parts.length ? Math.max(...parts) : 0
+  }
+
+  const rawRows = Object.values(slots)
+    .map((slot) => ({
+      time: slot.time,
+      order: orderOf(slot),
+      temperature: slot.tempTs >= 0 ? slot.temperature : null,
+      humidity: slot.humTs >= 0 ? slot.humidity : null,
+      rainfall: slot.rainTs >= 0 ? slot.rainfall : null
+    }))
+    .filter((row) => row.order > 0)
     .sort((a, b) => a.order - b.order)
     .slice(-8)
     .map(({ order, ...item }) => item)
+
+  return forwardFillWeatherTempHumidity(rawRows)
+}
+
+/** 温度、湿度在时间上往往不同步上报，用上一时刻值填充缺失桶，便于曲线连续且 tooltip 不因缺字段显示假 0 */
+const forwardFillWeatherTempHumidity = (rows: BigScreenWeatherTrendVO[]): BigScreenWeatherTrendVO[] => {
+  let lastT: number | null = null
+  let lastH: number | null = null
+  return rows.map((row) => {
+    const temperature = row.temperature != null ? row.temperature : lastT
+    const humidity = row.humidity != null ? row.humidity : lastH
+    if (row.temperature != null) lastT = row.temperature
+    if (row.humidity != null) lastH = row.humidity
+    return {
+      ...row,
+      temperature,
+      humidity
+    }
+  })
 }
 
 const buildEventList = (
@@ -696,7 +737,7 @@ const fetchAllPlantPlans = async (): Promise<SmartIotPlantPlanVO[]> => {
 
 export const MesBigScreenApi = {
   getOverview: async (): Promise<BigScreenOverviewVO> => {
-    const [recordPage, devicesRaw, warningPage, collectionPage, plans, categoryTree] =
+    const [recordPage, devicesRaw, warningPage, collectionPage, plans, categoryTree, weatherRows] =
       await Promise.all([
         safePageRequest<SmartIotFarmRecordVO>(() =>
           SmartIotFarmRecordApi.getPage({ pageNo: 1, pageSize: BIG_PAGE_SIZE })
@@ -711,7 +752,8 @@ export const MesBigScreenApi = {
         fetchAllPlantPlans(),
         safeListRequest<SmartIotDeviceCategoryVO>(() =>
           SmartIotDeviceCategoryApi.getSimpleDeviceCategoryList()
-        )
+        ),
+        fetchWeatherCollectionsForBigScreen()
       ])
 
     const devices = filterDevicesToLeafCategories(devicesRaw, categoryTree)
@@ -763,7 +805,7 @@ export const MesBigScreenApi = {
       scaleAnalysis: buildScaleAnalysis(parks, plans),
       productionTrend: buildProductionTrend(records),
       soilMonitors: buildSoilMonitors(collections),
-      weatherTrend: buildWeatherTrend(collections),
+      weatherTrend: buildWeatherTrend(weatherRows),
       devicePoints: devices
         .map((item) => buildDevicePoint(item))
         .filter((item): item is BigScreenDevicePointVO => !!item),

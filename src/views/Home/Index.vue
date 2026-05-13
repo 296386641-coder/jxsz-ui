@@ -128,7 +128,6 @@ const message = useMessage()
 useUserStore()
 
 const username = computed(() => '绛县山楂产业')
-const cockpitModulePath = 'http://localhost/bigscreen/index'
 const cockpitPreviewImage = '/smartiot-demo/cockpit-preview.jpg'
 
 type ModuleItem = {
@@ -246,10 +245,15 @@ const goModule = async (path: string) => {
   }
 }
 
+/** 侧栏「驾驶舱首页」= MesScreenBigscreen（产业可视化大屏），非综合监测统计页 */
 const enterCockpit = async () => {
   try {
-    window.location.href = cockpitModulePath
-  } catch (error) {
+    if (router.hasRoute('MesScreenBigscreen')) {
+      await router.push({ name: 'MesScreenBigscreen' })
+    } else {
+      await router.push({ path: '/bigscreen/index' })
+    }
+  } catch {
     message.warning('驾驶舱入口暂时无法打开')
   }
 }

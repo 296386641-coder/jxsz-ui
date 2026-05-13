@@ -136,8 +136,28 @@
             deviceStatusLabel(selectedDevice.status)
           }}</span>
         </div>
+        <div class="screen-map-stage__device-popup-latest">
+          <div class="screen-map-stage__device-popup-latest-hd">最新数据</div>
+          <div v-if="deviceLatestLoading" class="screen-map-stage__device-popup-muted">加载中…</div>
+          <template v-else>
+            <template v-if="deviceLatestPreviewRows.length">
+              <div
+                v-for="(row, idx) in deviceLatestPreviewRows"
+                :key="`dl-${selectedDevice.id}-${idx}`"
+                class="screen-map-stage__device-popup-sample"
+              >
+                <span class="sample-mt">{{ row.monitorType || '数据' }}</span>
+                <span class="sample-val">{{ formatLatestSampleValue(row) }}</span>
+              </div>
+              <div v-if="latestDataTimeLabel" class="screen-map-stage__device-popup-time">
+                {{ latestDataTimeLabel }}
+              </div>
+            </template>
+            <div v-else class="screen-map-stage__device-popup-muted">暂无采集数据</div>
+          </template>
+        </div>
         <button type="button" class="screen-map-stage__device-popup-btn" @click="goDeviceDataPage">
-          查看数据
+          更多数据
         </button>
       </div>
 
@@ -238,6 +258,10 @@
 
 <script lang="ts" setup>
 import type { BigScreenDevicePointVO, BigScreenMapConfigVO } from '@/api/mes/screen/bigscreen'
+import {
+  SmartIotDataCollectionApi,
+  type SmartIotDataCollectionVO
+} from '@/api/smartiot/collection'
 import { normalizeSmartIotOnlineStatus, type SmartIotDeviceVO } from '@/api/smartiot/device'
 import {
   SmartIotDeviceCategoryApi,
@@ -255,6 +279,7 @@ import {
   parseParkMapMeta,
   parsePolygonString
 } from '@/views/smartiot/base/park/parkMap'
+import dayjs from 'dayjs'
 
 const router = useRouter()
 
@@ -459,6 +484,87 @@ const fetchedDevicePoints = ref<BigScreenDevicePointVO[]>([])
 const plotOverlayFences = ref<ScreenPlotFenceItem[]>([])
 const selectedDeviceId = ref<number | null>(null)
 const selectedFenceKey = ref<string | null>(null)
+
+const deviceLatestLoading = ref(false)
+const deviceLatestRows = ref<SmartIotDataCollectionVO[]>([])
+
+const normalizeCollectTimeMs = (value?: string | number | Date) => {
+  if (value === undefined || value === null || value === '') return 0
+  if (typeof value === 'number') {
+    return value < 1000000000000 ? value * 1000 : value
+  }
+  if (value instanceof Date) {
+    return value.getTime()
+  }
+  const raw = String(value).trim()
+  if (/^\d{10,13}$/.test(raw)) {
+    const numeric = Number(raw)
+    return raw.length === 10 ? numeric * 1000 : numeric
+  }
+  const parsed = new Date(raw).getTime()
+  return Number.isNaN(parsed) ? 0 : parsed
+}
+
+const deviceLatestPreviewRows = computed(() => deviceLatestRows.value.slice(0, 5))
+
+const latestDataTimeLabel = computed(() => {
+  const rows = deviceLatestPreviewRows.value
+  if (!rows.length) return ''
+  let maxMs = 0
+  for (const r of rows) {
+    const t = normalizeCollectTimeMs(r.collectTime)
+    if (t > maxMs) maxMs = t
+  }
+  if (!maxMs) return ''
+  return dayjs(maxMs).isValid() ? dayjs(maxMs).format('YYYY-MM-DD HH:mm') : ''
+})
+
+const formatLatestSampleValue = (row: SmartIotDataCollectionVO) => {
+  const v = row.value
+  if (v === undefined || v === null || v === '') return '--'
+  const u = row.unit ? ` ${row.unit}` : ''
+  return `${v}${u}`
+}
+
+const loadDeviceLatestCollection = async (deviceId: number) => {
+  deviceLatestLoading.value = true
+  deviceLatestRows.value = []
+  try {
+    const data = await SmartIotDataCollectionApi.getDataCollectionPage({
+      pageNo: 1,
+      pageSize: 80,
+      deviceId
+    })
+    const list = data.list || []
+    const sorted = [...list].sort(
+      (a, b) => normalizeCollectTimeMs(b.collectTime) - normalizeCollectTimeMs(a.collectTime)
+    )
+    deviceLatestRows.value = sorted.slice(0, 5)
+  } catch (error) {
+    console.error('[ScreenMap] load device latest collection failed', error)
+    deviceLatestRows.value = []
+  } finally {
+    deviceLatestLoading.value = false
+  }
+}
+
+watch(selectedDeviceId, (id) => {
+  if (id == null) {
+    deviceLatestRows.value = []
+    deviceLatestLoading.value = false
+    return
+  }
+  loadDeviceLatestCollection(id)
+})
+
+const devicePopupHeightPx = computed(() => {
+  const base = 128
+  if (selectedDeviceId.value == null) return base
+  if (deviceLatestLoading.value) return base + 30
+  const n = deviceLatestPreviewRows.value.length
+  if (n === 0) return base + 22
+  return Math.min(base + 44 + Math.min(n, 5) * 16 + (latestDataTimeLabel.value ? 14 : 0), 260)
+})
 
 const deviceStatusLabel = (status: BigScreenDevicePointVO['status']) => {
   switch (status) {
@@ -825,7 +931,7 @@ const popupOffset = computed(() => {
   const px = projected.x - topLeftWorld.value.x
   const py = projected.y - topLeftWorld.value.y
   const popupW = 196
-  const popupH = 118
+  const popupH = devicePopupHeightPx.value
   let left = px + 16
   let top = py - popupH - 12
   if (left + popupW > viewport.width - 10) left = viewport.width - popupW - 10
@@ -1649,6 +1755,60 @@ onBeforeUnmount(() => {
 
 .screen-map-stage__device-popup-row .value.is-offline {
   color: #9aaccc;
+}
+
+.screen-map-stage__device-popup-latest {
+  margin-bottom: 8px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(94, 213, 255, 0.2);
+}
+
+.screen-map-stage__device-popup-latest-hd {
+  margin: 6px 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(186, 210, 235, 0.88);
+  letter-spacing: 0.02em;
+}
+
+.screen-map-stage__device-popup-muted {
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(154, 172, 204, 0.85);
+}
+
+.screen-map-stage__device-popup-sample {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.screen-map-stage__device-popup-sample .sample-mt {
+  flex: 1;
+  min-width: 0;
+  color: rgba(186, 210, 235, 0.78);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-map-stage__device-popup-sample .sample-val {
+  flex-shrink: 0;
+  max-width: 52%;
+  font-weight: 700;
+  color: rgba(240, 248, 255, 0.96);
+  text-align: right;
+  word-break: break-all;
+}
+
+.screen-map-stage__device-popup-time {
+  margin-top: 4px;
+  font-size: 9px;
+  color: rgba(154, 172, 204, 0.72);
 }
 
 .screen-map-stage__device-popup-btn {
